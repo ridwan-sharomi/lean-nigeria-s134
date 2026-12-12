@@ -73,7 +73,7 @@ function render() {
   const winner = d.candidates.find(c => c.verdicts[key].elected);
   let out = winner ? winner.code + " is deemed elected on this reading."
     : "Nobody is deemed elected on this reading. " + (y === "2023" ? "s.134(3) sends two candidates to a second election." : "The 1979 Decree (s.34A(3)) provided a further stage, which is not modelled.");
-  if (!winner && d.second.moreThanHalf) out += " First: " + d.first + ". Second: " + d.second.moreThanHalf + " if \"majority\" means more than half, " + d.second.mostVotes + " if it means most votes.";
+  if (!winner && d.second.moreThanHalf) out += " First: " + d.first + ". Second: " + d.second.moreThanHalf + " if \"majority\" means more than half; " + d.second.mostVotes + " if it means the most votes of all; " + d.second.mostOfRemaining + " if it means the most votes among the remaining candidates.";
   if (y === "1979") out += " (There was no FCT unit in 1979, so the FCT choice changes nothing.)";
   $("outcome").textContent = out;
   $("cands").replaceChildren(row(["Party", "Total votes", "Highest", "Spread met", "Deemed elected"], true),
@@ -85,9 +85,14 @@ function render() {
   $("official").replaceChildren();
   if (d.official) $("official").append("Official check for national and zonal totals: ", link("INEC, Report of the 2023 General Election (copy)", d.official));
   const isShare = y === "1979";
+  // The 1979 fraction applies only to the group that three does not divide. A separately
+  // required FCT needs a full quarter, and 36 States divide evenly.
+  const group = f === "oneOfTheStates" ? pc.rows : pc.rows.filter(x => !x.fct);
+  const fraction = m === "fractional" && (2 * group.length) % 3 !== 0;
+  const partOnly = r => fraction && r.part && !(r.fct && f === "separateRequirement");
   $("units").replaceChildren(row([isShare ? "State" : "State / FCT", isShare ? "Share of State vote" : p + " votes", isShare ? "" : "Unit total", "A quarter?", "Source"], true),
     ...pc.rows.map(r => row([r.name, isShare ? (r.votes / 100).toFixed(2) + "%" : fmt(r.votes) + " (" + (100 * r.votes / r.total).toFixed(2) + "%)", isShare ? "" : fmt(r.total),
-      r.quarter ? ["yes", "yes"] : (m === "fractional" && r.part && units % 3 ? ["two-thirds of a quarter", "yes"] : ["no", "no"]), link("table", r.source)])));
+      r.quarter ? ["yes", "yes"] : (partOnly(r) ? ["no, but two-thirds of one", ""] : ["no", "no"]), link("table", r.source)])));
 }
 $("quote").append(el("p", "\u201c" + D.quote.text + "\u201d"), el("p", "1999 Constitution, s.134(2)(b), quoted as printed in the downloaded edition (PDF page " + D.quote.page + "). ", "muted"));
 $("quote").lastChild.append(link("Open the PDF", D.quote.url));

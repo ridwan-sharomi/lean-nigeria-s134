@@ -13,14 +13,22 @@ theorem npn_highest : highest election .NPN = true := by decide
 /-- NPN had a quarter in exactly 12 of the 19 States. -/
 theorem npn_twelve : election.units.countP (quarter .NPN) = 12 := by decide
 
+/-- The same 12 States that the petitioner named in evidence (Text.twelve). -/
+theorem npn_states_match_petition :
+    (election.units.filter (quarter .NPN)).map (·.name)
+      = ["Bauchi", "Bendel", "Benue", "Borno", "Cross River", "Gongola", "Kaduna",
+         "Kwara", "Niger", "Plateau", "Rivers", "Sokoto"] := by decide
+
+/-! There was no FCT unit in 1979, so the FCT rule `f` makes no difference. -/
+
 /-- Rounding up to 13 States: nobody is elected on the first ballot. -/
-theorem nobody_wholeUnits :
+theorem nobody_wholeUnits (f : FCTRule) :
     ∀ p ∈ election.candidates,
-      deemedElected ⟨.wholeUnits, .oneOfTheStates⟩ election p = false := by decide
+      deemedElected ⟨.wholeUnits, f⟩ election p = false := by cases f <;> decide
 
 /-- FEDECO's 12⅔ method: NPN is elected. -/
-theorem npn_elected_fractional :
-    deemedElected ⟨.fractional, .oneOfTheStates⟩ election .NPN = true := by decide
+theorem npn_elected_fractional (f : FCTRule) :
+    deemedElected ⟨.fractional, f⟩ election .NPN = true := by cases f <;> decide
 
 /-- The thirteenth State that carries it is Kano (19.94%, against 16.67%). -/
 theorem kano_is_the_thirteenth :

@@ -23,7 +23,8 @@ def export_ {P : Type} [DecidableEq P] [Repr P] (year : String) (r : Return P)
       line ["unit", year, t.name, toString t.isFCT, code p, toString (t.votes p), toString t.total,
             toString (quarter p t), toString (partQuarter (2 * r.units.length % 3) p t)]
   let first := r.candidates.find? (highest r)
-  for (name, m) in [("moreThanHalf", Majority.moreThanHalf), ("mostVotes", Majority.mostVotes)] do
+  for (name, m) in [("moreThanHalf", Majority.moreThanHalf), ("mostVotes", Majority.mostVotes),
+      ("mostOfRemaining", Majority.mostOfRemaining)] do
     match (if runoff then first else none) with
     | some a => line ["second", year, name, code a, ((secondCandidate m r a).map code).getD "none"]
     | none => pure ()

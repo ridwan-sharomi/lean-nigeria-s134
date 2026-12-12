@@ -11,9 +11,11 @@ Downloaded on 12 December 2026. Hashes are in `SHA256SUMS`. The files themselves
 | `awolowo-lawcare` | Awolowo v Shagari (1979), facts and pleadings only, **not the full judgment** | Secondary | https://lawcarenigeria.com/chief-obafemi-awolowo-v-alhaji-shehu-shagari-ors/ |
 | `wikipedia-2023` | State by State table, 2023 | Secondary | https://en.wikipedia.org/wiki/2023_Nigerian_presidential_election |
 | `thisday-2023` | State by State table as announced by INEC | Secondary | https://www.thisdaylive.com/2023/03/01/live-updates-final-results-of-2023-presidential-election-as-declared-by-inec-2/ |
-| `thenigerialawyer-2023` | Same table, used only as a cross-check | Secondary | https://thenigerialawyer.com/inigeriaelections2023-final-results-of-2023-presidential-election-as-declared-by-ineci/ |
+| `thenigerialawyer-2023` | A copy of the ThisDay table (same typos), so **not** an independent check | Secondary | https://thenigerialawyer.com/inigeriaelections2023-final-results-of-2023-presidential-election-as-declared-by-ineci/ |
 | `legit-2023` | State announcements, used only to check North West APC | Secondary | https://www.legit.ng/politics/1522165-inec-begins-official-collation-declaration-state-by-state-results-abuja-live-updates/ |
 | `wikipedia-1979` | State shares, 1979 (cites Oyediran) | Secondary | https://en.wikipedia.org/wiki/1979_Nigerian_presidential_election |
+| `lean-law-map` | The map's data file, for the statements about other African entries | Primary, as read on 12 December 2026 | https://raw.githubusercontent.com/lszoszk/lean-law-map/main/log.json |
+| `lexifina-africa` | README of lean-africa-law (7 countries, Nigeria among them) | Primary | https://github.com/lexifina/lean-africa-law |
 | `wikipedia-awolowo` | Case summary (bench, dissent) | Secondary | https://en.wikipedia.org/wiki/Awolowo_v_Shagari_case |
 
 ## Not obtained

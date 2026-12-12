@@ -1,6 +1,6 @@
 # What counts as two-thirds? Section 134 of Nigeria's Constitution in Lean 4
 
-A Nigerian presidential candidate needs more than the highest number of votes. Section 134(2)(b) of the 1999 Constitution also requires not less than one-quarter of the votes in at least two-thirds of the States "and the Federal Capital Territory, Abuja".[^1] The section have been to the Supreme Court over what those words mean, first in 1979 under an earlier law and again in 2023.[^2]
+A Nigerian presidential candidate needs more than the highest number of votes. Section 134(2)(b) of the 1999 Constitution also requires not less than one-quarter of the votes in at least two-thirds of the States "and the Federal Capital Territory, Abuja".[^1] The rule have been to the Supreme Court over what those words mean twice, in 1979 under an earlier law and again in 2023.[^2]
 
 This writing traces what follows from each reading. The author advances that a proof assistant cannot tell a court which reading is right, but it can show exactly what each reading costs, and that this is useful to a lawyer. Sections 1 and 2 set out the rule and the model; 3 reports the results; 4 and 5 anticipate an objection and state the limits.
 
@@ -12,11 +12,11 @@ i) **Two-thirds of what number?** In 1979 there were 19 States. Two-thirds of 19
 
 ii) **Is the FCT one more State, or a separate hurdle?** In 2023 the petitioners argued for a separate hurdle. The Supreme Court rejected the argument, reading the FCT as one of the group, in line with section 299.[^4]
 
-iii) **What is "a majority of votes" in a State?** This one matters only if nobody wins the first ballot, because section 134(3)(b) picks the second candidate by it.[^5] More than half, or simply the most?
+iii) **What is "a majority of votes" in a State?** This one matters only if nobody wins the first ballot, because section 134(3)(b) picks the second candidate by it.[^5] More than half, the most of all, or the most among those still in the race?
 
 ## 2. The model
 
-Each question is a parameter in the Lean code. The kernel then checks every verdict, under every reading, against the figures for 1979 and 2023.
+Each question is a parameter in the Lean code. Who is deemed elected, under each reading, for 1979 and for 2023, is a theorem checked by the kernel.
 
 Some theorems are about these 2 elections. Others hold for any election that could ever be returned: at most one candidate can be deemed elected; a winner who gains more votes does not lose the office; and with two-thirds rounded up, demanding the FCT separately is never easier than counting it as a State.
 
@@ -31,11 +31,11 @@ Some theorems are about these 2 elections. Others hold for any election that cou
 
 The last row is where it gets interesting. APC had a quarter in 29 States but only 19.76% in the FCT. Had the petitioners succeeded, APC would have gone to a second election. Against whom?
 
-The answer depends on a word that never had to be decided, because no second election was held. If "majority" means more than half, the second candidate is the Labour Party, which crossed half the vote in 8 units against PDP's 4. If it means the most votes, each of them led in 12 units, the tie is broken on total votes, and the second candidate is PDP. The split remains even if the FCT is left out of the count.
+The answer depends on a word that never had to be decided, because no second election was held. If "majority" means more than half, the second candidate is the Labour Party, which crossed half the vote in 8 units against PDP's 4. If it means the most votes of all, each of them led in 12 units, the tie is broken on total votes, and the second candidate is PDP. If it means the most votes among the remaining candidates, with APC set aside, PDP led in 22 units and the Labour Party in 14. So 1 reading sends the Labour Party forward and 2 send PDP. The result is the same if the FCT is left out of the count.
 
 All this is to say that the FCT question, had it gone the other way, would have opened a second dispute immediately behind it.
 
-There is also a point about 1979. One of the 2023 opinions quotes Obaseki JSC in *Awolowo v Shagari* as authority on the computation.[^6] The quoted passage, however, rejects the 12⅔ construction as one that "may be correct in the abstract" but is unreal in relation to the Constitution and the Electoral Decree. Strangely, the passage that is quoted points away from the method that carried the 1979 declaration. The writer has not read the full 1979 judgment for this version, and so makes no claim about how that opinion sits with the majority.
+There is also a point about 1979. Abba Aji JSC, concurring in 2023, quotes a passage of Obaseki JSC in *Awolowo v Shagari* on the computation.[^6] The quoted passage rejects the 12⅔ construction as one that "may be correct in the abstract" but is unreal in relation to the Constitution and the Electoral Decree. That is the method on which the 1979 declaration rested. The writer has not read the full 1979 judgment for this version, and so makes no claim about how the passage sits with the majority, or whether it is correctly attributed.
 
 ## 4. An objection
 
@@ -47,8 +47,9 @@ On paper, a formal model looks neutral. Practically, the person who writes the p
 
 - It does not say which reading is right in law.
 - It does not test whether the figures are true. Rigging, over-voting and uploads to the IReV portal are outside it.
-- State figures for 2023 are published accounts of INEC's announcements, not Form EC8D scans. Checking found errors in one published table, and 8 figures were corrected against INEC's zonal totals. One gap stays open: INEC's report puts APC's North West total 10,929 below the sum of the State figures. A theorem shows that the gap cannot change the result.
-- The 1979 figures are percentages from a secondary source.
+- State figures for 2023 are published accounts of INEC's announcements, not Form EC8D scans. Checking found errors in both published tables used; 8 figures in the first were corrected against INEC's zonal totals. One gap stays open: INEC's report puts APC's North West total 10,929 below the sum of the State figures. A theorem shows that no verdict on APC changes even if each of the 7 States lost the whole amount.
+- The 1979 figures are percentages from a secondary source, and 4 of its State rows do not add to 100% (Bauchi, Imo, Kwara, Plateau). The 12 States where NPN passed match the list in the petitioner's evidence.
+- Percentages for 2023 are of valid votes. If "votes cast" includes rejected ballots, narrow States such as Adamawa, above the line by about 96 votes, could fall below it. APC would still pass with every total 4% higher.
 - The Constitution text used is a consolidated edition, which prints "at the election each of" where one would expect "in each of". It is quoted as printed.
 
 Conclusively, the value here is not that the computer has decided anything. It is that the next person to argue section 134 can see, before filing, what each reading would do.
@@ -72,4 +73,4 @@ The Lean code, the Python tools and the first draft of this text were written by
 [^3]: The method is described in the passage from Obaseki JSC quoted in *Atiku* (n 2).
 [^4]: *Atiku* (n 2); *Obi v INEC (No 2)* [2023] 19 NWLR (Pt 1917) 711, SC/CV/937/2023; 1999 Constitution (n 1), s 299.
 [^5]: 1999 Constitution (n 1), s 134(3)(b).
-[^6]: *Atiku* (n 2), quoting *Awolowo* (n 2).
+[^6]: *Atiku* (n 2) (Abba Aji JSC), quoting *Awolowo* (n 2) (Obaseki JSC).

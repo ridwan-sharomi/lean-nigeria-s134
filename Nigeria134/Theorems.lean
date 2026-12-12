@@ -156,14 +156,14 @@ theorem gain_keeps_winner (rd : Reading) (r : Return P) (p : P) (δ : Tally P �
       simp only [ite_eq_right e, ite_eq_left]
       omega
 
-/-! ## 4. The second election always pairs two different candidates -/
+/-! ## 4. A second candidate, when there is one, is not the first -/
 
-theorem foldl_better_mem (m : Majority) (r : Return P) (l : List P) (acc : Option P) (s : P)
-    (h : l.foldl (better m r) acc = some s) : s ∈ l ∨ acc = some s := by
+theorem foldl_better_mem (m : Majority) (r : Return P) (first : P) (l : List P) (acc : Option P)
+    (s : P) (h : l.foldl (better m r first) acc = some s) : s ∈ l ∨ acc = some s := by
   induction l generalizing acc with
   | nil => exact Or.inr h
   | cons a t ih =>
-      rcases ih (better m r acc a) h with h' | h'
+      rcases ih (better m r first acc a) h with h' | h'
       · exact Or.inl (List.mem_cons_of_mem _ h')
       · cases acc with
         | none =>
@@ -177,8 +177,8 @@ theorem foldl_better_mem (m : Majority) (r : Return P) (l : List P) (acc : Optio
 
 theorem second_is_not_first (m : Majority) (r : Return P) (first s : P)
     (h : secondCandidate m r first = some s) : s ∈ r.candidates ∧ s ≠ first := by
-  rcases foldl_better_mem m r _ none s h with h' | h'
-  · simpa using List.mem_filter.mp h'
+  rcases foldl_better_mem m r first _ none s h with h' | h'
+  · simpa [remaining] using List.mem_filter.mp h'
   · cases h'
 
 end Nigeria134

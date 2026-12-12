@@ -44,4 +44,8 @@ def obaseki_unreal : String :=
 def sc2023_group : String :=
   "refers to two-thirds of all the constituents of the group enumerated therein as the minimum number from each of which a candidate must have one-quarter of the votes cast therein."
 
+/-- Petitioner's evidence in Awolowo v Shagari. -/
+def twelve : String :=
+  "The 1st respondent scored not less than 25% in the following 12 States, Bauchi, Bendel, Benue, Borno, Cross River, Gongola,Kaduna, Kwara, Niger, Plateau, Rivers and Sokoto."
+
 end Nigeria134.Text

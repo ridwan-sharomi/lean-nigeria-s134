@@ -24,7 +24,7 @@ ZONAL = {
 
 KNOWN = {
     # INEC's report totals APC 10,929 below the sum of the State figures as published
-    # Three publications agree on the State figures, so the
+    # Wikipedia, ThisDay and Legit agree on the State figures, so the
     # gap is unresolved. Lean proves it cannot change the s.134 outcome.
     "zone NorthWest APC": 10929,
     "national APC": 10929,
@@ -51,6 +51,10 @@ def main():
     for zone, (apc, lp, nnpp, pdp) in ZONAL.items():
         for key, want in (("APC", apc), ("LP", lp), ("NNPP", nnpp), ("PDP", pdp)):
             compare(f"zone {zone} {key}", sum(int(r[key]) for r in rows if r["zone"] == zone), want)
+    shares = csv.DictReader(open(ROOT / "data/results_1979.csv", encoding="utf-8"))
+    off = [f"{r['unit']} {sum(int(v) for k, v in r.items() if k != 'unit') / 100:.2f}%" for r in shares
+           if abs(sum(int(v) for k, v in r.items() if k != 'unit') - 10000) > 10]
+    print("1979 rows that do not add to 100% in the source table:", ", ".join(off))
     total = sum(int(r["total"]) for r in rows)
     print(f"sum of unit totals {total}; INEC valid votes {NATIONAL['valid']} ({total - NATIONAL['valid']:+}), "
           "not checked: 'others' by State has one unofficial source")

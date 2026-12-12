@@ -78,29 +78,44 @@ def deemedElected [DecidableEq P] (rd : Reading) (r : Return P) (p : P) : Bool :
 /-- What "a majority of votes" in a State means in s.134(3)(b). -/
 inductive Majority where
   | moreThanHalf
+  /-- More votes than every other candidate, the first candidate included. -/
   | mostVotes
+  /-- More votes than every other *remaining* candidate (s.134(3)(b): "one among
+  the remaining candidates who has a majority of votes"). -/
+  | mostOfRemaining
   deriving DecidableEq, Repr
 
 def leads [DecidableEq P] (m : Majority) (cs : List P) (p : P) (t : Tally P) : Bool :=
   match m with
   | .moreThanHalf => decide (t.total < 2 * t.votes p)
-  | .mostVotes => cs.all (fun q => decide (q = p) || decide (t.votes q < t.votes p))
+  | .mostVotes | .mostOfRemaining => cs.all (fun q => decide (q = p) || decide (t.votes q < t.votes p))
+
+/-- The candidates still in the race once `first` is set aside. -/
+def remaining [DecidableEq P] (r : Return P) (first : P) : List P :=
+  r.candidates.filter (fun q => decide (q ≠ first))
+
+/-- Whom `p` must beat in a unit. -/
+def rivals [DecidableEq P] (m : Majority) (r : Return P) (first : P) : List P :=
+  match m with
+  | .mostOfRemaining => remaining r first
+  | _ => r.candidates
 
 /-- Number of units in which `p` has a majority. -/
-def unitsLed [DecidableEq P] (m : Majority) (r : Return P) (p : P) : Nat :=
-  r.units.countP (leads m r.candidates p)
+def unitsLed [DecidableEq P] (m : Majority) (r : Return P) (first p : P) : Nat :=
+  r.units.countP (leads m (rivals m r first) p)
 
 /-- Keep the better of two: more units led, then more votes in total. -/
-def better [DecidableEq P] (m : Majority) (r : Return P) (acc : Option P) (q : P) : Option P :=
+def better [DecidableEq P] (m : Majority) (r : Return P) (first : P) (acc : Option P) (q : P) :
+    Option P :=
   match acc with
   | none => some q
   | some a =>
-      if unitsLed m r a < unitsLed m r q ||
-         (unitsLed m r a == unitsLed m r q && decide (r.national a < r.national q))
+      if unitsLed m r first a < unitsLed m r first q ||
+         (unitsLed m r first a == unitsLed m r first q && decide (r.national a < r.national q))
       then some q else some a
 
 /-- s.134(3)(b): the second candidate, given the first. -/
 def secondCandidate [DecidableEq P] (m : Majority) (r : Return P) (first : P) : Option P :=
-  (r.candidates.filter (fun q => decide (q ≠ first))).foldl (better m r) none
+  (remaining r first).foldl (better m r first) none
 
 end Nigeria134
