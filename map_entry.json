@@ -1,0 +1,62 @@
+{
+  "id": "nigeria-s134",
+  "kind": "project",
+  "title": "Section 134 of Nigeria's Constitution: the presidential win rule under its contested readings",
+  "who": "Ridwan SURNAME-TO-FILL",
+  "jurisdiction": "Nigeria",
+  "legal_domain": "Constitutional and election law (presidential elections)",
+  "sources": [
+    {
+      "url": "https://github.com/futuresan/lean-nigeria-s134",
+      "title": "lean-nigeria-s134"
+    }
+  ],
+  "corpus": {
+    "description": "1999 Constitution ss 134 and 299; 2023 results for 36 States and the FCT; 1979 State shares",
+    "size": "10 verified quotations; 37 units (2023), 19 (1979)",
+    "official_source": "partly (Constitution consolidation; INEC report for national and zonal totals; State rows secondary)"
+  },
+  "repo": {
+    "url": "https://github.com/futuresan/lean-nigeria-s134",
+    "licence": "CC0-1.0"
+  },
+  "replication": {
+    "lean": "leanprover/lean4:v4.36.0",
+    "mathlib": "no (core only)",
+    "build": "lake build",
+    "ci": "pending first push"
+  },
+  "approach": {
+    "route": "C (with B)",
+    "bommarito_level": "L3",
+    "summary": "Rounding of two-thirds, the status of the FCT and the meaning of 'majority' are parameters; the kernel proves each reading's outcome on 1979 and 2023 and general properties over all returns."
+  },
+  "geo": {
+    "lat": 9.08,
+    "lon": 7.4,
+    "place": "Abuja",
+    "iso3": "NGA"
+  },
+  "techniques": [
+    {
+      "id": "open-texture",
+      "evidence": "Nigeria134/Rule.lean: TwoThirds, FCTRule, Majority"
+    },
+    {
+      "id": "calc-properties",
+      "evidence": "Theorems.lean: gain_keeps_winner, at_most_one"
+    },
+    {
+      "id": "procedure",
+      "evidence": "Rule.lean: secondCandidate, s.134(3)(b)"
+    },
+    {
+      "id": "differential",
+      "evidence": "tools/build_site.py: Python re-implementation must agree with Lean on 36 verdicts"
+    },
+    {
+      "id": "source-fidelity",
+      "evidence": "tools/check_quotes.py with SHA-256 pinned sources"
+    }
+  ]
+}

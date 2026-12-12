@@ -1,0 +1,6 @@
+name = "nigeria134"
+version = "1.0.0"
+defaultTargets = ["Nigeria134"]
+
+[[lean_lib]]
+name = "Nigeria134"

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section 134 explorer: Nigeria's presidential win rule</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1c1b19;--muted:#63605a;--line:#d9d5cc;--card:#fff;--yes:#0b6b3a;--no:#9b2c1f;--accent:#1f4f8b}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#eceae4;--muted:#a5a199;--line:#37352f;--card:#1f1e1b;--yes:#5cc88a;--no:#ef8b7c;--accent:#8ab4ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 4px}
+h2{font-size:1.1rem;margin:28px 0 8px}
+p{margin:8px 0}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
+.controls{display:flex;flex-wrap:wrap;gap:12px}
+label{display:flex;flex-direction:column;font:.8rem system-ui,sans-serif;color:var(--muted);gap:4px}
+select{font:1rem system-ui,sans-serif;padding:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:.9rem system-ui,sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.yes{color:var(--yes);font-weight:600}.no{color:var(--no)}
+#outcome{font-size:1.15rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Section 134: what does it take to win Nigeria's presidency?</h1>
+<p class="muted">Every verdict below was computed by Lean 4 from the model in this repository. This page only displays it.</p>
+<div class="card" id="quote"></div>
+<div class="card controls">
+<label>Election<select id="year"><option value="2023">2023</option><option value="1979">1979</option></select></label>
+<label>Counting "two-thirds"<select id="m"><option value="wholeUnits">Round up to whole units</option><option value="fractional">1979 fraction (FEDECO)</option></select></label>
+<label>The FCT<select id="f"><option value="oneOfTheStates">Counts as one of the States</option><option value="separateRequirement">Separate extra requirement</option></select></label>
+<label>Show State by State for<select id="party"></select></label>
+</div>
+<div class="card" id="outcome" aria-live="polite"></div>
+<div class="scroll"><table id="cands"></table></div>
+<h2 id="unithead"></h2>
+<p class="muted" id="srcnote"></p>
+<p class="muted" id="official"></p>
+<div class="scroll"><table id="units"></table></div>
+<h2>What this page cannot answer</h2>
+<div class="card">
+<ul>
+<li>Which reading is right in law. Lean proves what follows from a reading, nothing more.</li>
+<li>Whether the figures are true. It does not look at rigging, over-voting, result uploads or any petition ground.</li>
+<li>Anything outside s.134(2) and the choice of the second candidate in s.134(3)(b). Qualification, nomination and the later ballots in s.134(4) and (5) are not modelled.</li>
+<li>Official State-level figures. State rows come from published tables of INEC's announcements, not from Form EC8D scans. One North West APC gap of 10,929 against INEC's report is unresolved.</li>
+<li>The effect of rejected ballots State by State, if "votes cast" includes them.</li>
+</ul>
+</div>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-NG");
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (cells, head) => { const tr = el("tr"); cells.forEach(c => { if (c instanceof Node) { const td = el("td"); td.append(c); tr.append(td); } else if (Array.isArray(c)) tr.append(el("td", c[0], c[1])); else tr.append(el(head ? "th" : "td", c)); }); return tr; };
+const link = (text, href) => { const a = el("a", text); a.href = href; a.rel = "noopener"; a.target = "_blank"; return a; };
+const mark = b => b ? ["yes", "yes"] : ["no", "no"];
+function parties() {
+  const y = $("year").value, sel = $("party");
+  sel.replaceChildren(...D[y].candidates.map(c => new Option(c.code, c.code)));
+}
+function render() {
+  const y = $("year").value, m = $("m").value, f = $("f").value, d = D[y], p = $("party").value;
+  const key = m + "|" + f;
+  const winner = d.candidates.find(c => c.verdicts[key].elected);
+  let out = winner ? winner.code + " is deemed elected on this reading."
+    : "Nobody is deemed elected on this reading. " + (y === "2023" ? "s.134(3) sends two candidates to a second election." : "The 1979 Decree (s.34A(3)) provided a further stage, which is not modelled.");
+  if (!winner && d.second.moreThanHalf) out += " First: " + d.first + ". Second: " + d.second.moreThanHalf + " if \"majority\" means more than half, " + d.second.mostVotes + " if it means most votes.";
+  if (y === "1979") out += " (There was no FCT unit in 1979, so the FCT choice changes nothing.)";
+  $("outcome").textContent = out;
+  $("cands").replaceChildren(row(["Party", "Total votes", "Highest", "Spread met", "Deemed elected"], true),
+    ...d.candidates.map(c => row([c.code, fmt(c.national), mark(c.highest), mark(c.verdicts[key].spread), mark(c.verdicts[key].elected)])));
+  const units = d.units, pc = d.candidates.find(c => c.code === p);
+  const passed = pc.rows.filter(r => r.quarter).length;
+  $("unithead").textContent = p + ": a quarter in " + passed + " of " + units + " units";
+  $("srcnote").textContent = d.note;
+  $("official").replaceChildren();
+  if (d.official) $("official").append("Official check for national and zonal totals: ", link("INEC, Report of the 2023 General Election (copy)", d.official));
+  const isShare = y === "1979";
+  $("units").replaceChildren(row([isShare ? "State" : "State / FCT", isShare ? "Share of State vote" : p + " votes", isShare ? "" : "Unit total", "A quarter?", "Source"], true),
+    ...pc.rows.map(r => row([r.name, isShare ? (r.votes / 100).toFixed(2) + "%" : fmt(r.votes) + " (" + (100 * r.votes / r.total).toFixed(2) + "%)", isShare ? "" : fmt(r.total),
+      r.quarter ? ["yes", "yes"] : (m === "fractional" && r.part && units % 3 ? ["two-thirds of a quarter", "yes"] : ["no", "no"]), link("table", r.source)])));
+}
+$("quote").append(el("p", "\u201c" + D.quote.text + "\u201d"), el("p", "1999 Constitution, s.134(2)(b), quoted as printed in the downloaded edition (PDF page " + D.quote.page + "). ", "muted"));
+$("quote").lastChild.append(link("Open the PDF", D.quote.url));
+$("year").addEventListener("change", () => { parties(); render(); });
+["m", "f", "party"].forEach(id => $(id).addEventListener("change", render));
+parties(); render();
+</script>
+</body>
+</html>

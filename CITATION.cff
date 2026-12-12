@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+type: software
+title: "What counts as two-thirds? Section 134 of Nigeria's Constitution in Lean 4"
+authors:
+  - given-names: Ridwan
+    family-names: "SURNAME-TO-FILL"
+license: CC0-1.0
+version: 1.0.0
+date-released: 2026-12-12
+keywords: [Lean 4, formal verification, Nigeria, election law, section 134]

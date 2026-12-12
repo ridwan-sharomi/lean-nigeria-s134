@@ -1,0 +1,10 @@
+unit_or_zone,party,first_source,used,reason
+Kwara,LP,31186,31166,second source matches INEC NorthCentral total
+Gombe,PDP,317123,319123,second source matches INEC NorthEast total
+Yobe,PDP,196567,198567,second source matches INEC NorthEast total
+NorthWest,APC,,,UNRESOLVED: rows differ from INEC zone total by +10929
+Imo,APC,66171,66406,second source matches INEC SouthEast total
+Imo,PDP,30004,30234,second source matches INEC SouthEast total
+Imo,LP,352904,360495,second source matches INEC SouthEast total
+Imo,NNPP,1536,1552,second source matches INEC SouthEast total
+Ondo,LP,44405,47350,second source matches INEC SouthWest total
