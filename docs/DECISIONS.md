@@ -15,6 +15,13 @@
 | Lean 4 core only | Mathlib | Builds in seconds. |
 | Licence CC0 | MIT | Matches other entries on the map. Change `LICENSE` if you want attribution required. |
 | 2023 figures from 2 publications, reconciled | Trust one table | Both tables had errors. ThisDay's also has some (Benue APC, Cross River NNPP, Zamfara PDP), so neither was trusted alone. |
+| A third rounding reading, the petitioner's (scale the candidate's own votes too) | Leave it out | It was argued in 1979, and proving it equals rounding up shows what the dispute was really about. |
+| A voided unit stays in the count of units and cannot be passed | Drop voided units from the count | *Buhari v Obasanjo* (2005): voiding does not change the base. |
+| Rejected ballots as a second return (`electionCast`) where INEC gives them by State (2003, 2015) | A denominator flag inside the rule | Keeps the rule unchanged; the theorem compares the 2 returns directly. |
+| Only s.134 elections modelled (2003-2023), plus 1979 | Model 1983 and 1999 too | They were held before the 1999 Constitution came into force. 1993 was annulled. |
+| 2007 and 2011 recorded as not checkable | Use partial or press figures | No State table could be downloaded. For 2011 the press "31 States" is used only in a general theorem. |
+| 2015 transcribed from INEC's scanned sheet | Use the Wikipedia table | INEC's own figures. The transcription must match the second table cell by cell, or the build stops. |
+| Every later year has an answer-key theorem (the declared winner is elected) | No answer key | A wrong figure or a wrong rule would break the build. |
 
 ## What was sent to the model
 Public documents only: the Constitution, law reports, INEC's report and published result tables. No client or private material.

@@ -48,4 +48,44 @@ def sc2023_group : String :=
 def twelve : String :=
   "The 1st respondent scored not less than 25% in the following 12 States, Bauchi, Bendel, Benue, Borno, Cross River, Gongola,Kaduna, Kwara, Niger, Plateau, Rivers and Sokoto."
 
+/-- Awolowo v Shagari (1979), lead judgment as summarised by NigeriaLII, holding (4), PDF page 4. -/
+def j_lead_twelve : String :=
+  "the Federal Military Government must be deemed to know that two-thirds of 19 States will be 122/3 of States."
+
+/-- Awolowo v Shagari (1979), lead judgment, holding (7), PDF page 5. -/
+def j_lead_method : String :=
+  "in order to determine whether the votes received by him are not less than one-quarter of two-thirds of all the votes in Kano State."
+
+/-- Awolowo v Shagari (1979), lead judgment, holding (9), PDF page 5. -/
+def j_lead_s111 : String :=
+  "even if we had found that there had been non-compliance with the said provision we would have evoked the provisions of Section III Sub-section (1) of the Decree"
+
+/-- Awolowo v Shagari (1979), Obaseki JSC, PDF page 6. -/
+def j_obaseki_reasons : String :=
+  "also dismissed the appeal but for different reasons from the lead judgment"
+
+/-- Awolowo v Shagari (1979), Obaseki JSC, holding (3), PDF page 6. -/
+def j_obaseki_thirteen : String :=
+  "Two-thirds of nineteen, to avoid any disharmony gives thirteen."
+
+/-- Awolowo v Shagari (1979), Obaseki JSC, holding (11), PDF page 8. -/
+def j_obaseki_effect : String :=
+  "The Appellant has failed to satisfy the tribunal and this court that the non-compliance has affected the result of the election"
+
+/-- Awolowo v Shagari (1979), Eso JSC (dissenting), holding (4), PDF page 9. -/
+def j_eso : String :=
+  "must mean \"not less than one-quarter of the votes cast at the election in each of at least thirteen States in the Federation.\""
+
+/-- Awolowo v Shagari (1979), ground of appeal 3, PDF page 3. -/
+def kano_figures : String :=
+  "the total votes cast for the 1st respondent in Kano State viz 243,423 instead of two-thirds thereof viz, 162,282 to determine whether or not the first respondent scored at least a quarter or 25 per cent of the total votes cast in two-thirds of Kano State viz 203,460."
+
+/-- Buhari v Obasanjo (2005), as quoted in Atiku v INEC (No. 2) (2023), PDF page 77. -/
+def buhari_obasanjo : String :=
+  "The invalidation of election in any number of States does not affect the basis of the calculation of"
+
+/-- Press report of INEC's 2011 declaration (usafricaonline.com, 18 April 2011). -/
+def press_2011 : String :=
+  "Goodluck Jonathan scored minimum 25% in 31 states"
+
 end Nigeria134.Text

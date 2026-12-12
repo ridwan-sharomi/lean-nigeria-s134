@@ -8,7 +8,9 @@ def readings : List (String × String × Reading) :=
   [("wholeUnits", "oneOfTheStates", ⟨.wholeUnits, .oneOfTheStates⟩),
    ("fractional", "oneOfTheStates", ⟨.fractional, .oneOfTheStates⟩),
    ("wholeUnits", "separateRequirement", ⟨.wholeUnits, .separateRequirement⟩),
-   ("fractional", "separateRequirement", ⟨.fractional, .separateRequirement⟩)]
+   ("fractional", "separateRequirement", ⟨.fractional, .separateRequirement⟩),
+   ("scaled", "oneOfTheStates", ⟨.scaled, .oneOfTheStates⟩),
+   ("scaled", "separateRequirement", ⟨.scaled, .separateRequirement⟩)]
 
 def line (xs : List String) : IO Unit := IO.println ("\t".intercalate xs)
 
@@ -31,4 +33,7 @@ def export_ {P : Type} [DecidableEq P] [Repr P] (year : String) (r : Return P)
 
 -- 1979 had its own second stage (Decree s.34A(3)), so no s.134(3) run-off.
 #eval export_ "1979" Y1979.election false
+#eval export_ "2003" Y2003.election true
+#eval export_ "2015" Y2015.election true
+#eval export_ "2019" Y2019.election true
 #eval export_ "2023" Y2023.election true

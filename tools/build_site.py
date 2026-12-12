@@ -14,6 +14,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = {
     "2023": ("https://en.wikipedia.org/wiki/2023_Nigerian_presidential_election",
              "State rows: published tables of INEC's announcements, reconciled with INEC's 2023 report (see data/corrections.csv)."),
+    "2003": ("https://en.wikipedia.org/wiki/2003_Nigerian_presidential_election",
+             "State rows: one secondary table (Electoral Geography 2.0, via Wikipedia). No INEC document was found to check it."),
+    "2015": ("https://web.archive.org/web/20190122012836/http://www.inecnigeria.org/wp-content/uploads/2015/04/summary-of-results.pdf",
+             "State rows: INEC's own summary sheet (archived), transcribed and checked line by line against a second table and INEC's printed totals."),
+    "2019": ("https://en.wikipedia.org/wiki/2019_Nigerian_presidential_election",
+             "State rows: Wikipedia (BBC, ThisDay, Vanguard), checked against ThisDay's table of INEC's announcement. National totals match INEC's declaration."),
     "1979": ("https://en.wikipedia.org/wiki/1979_Nigerian_presidential_election",
              "Shares only, from a secondary table that cites Oyediran. National totals are from the same page."),
 }
@@ -21,6 +27,13 @@ SOURCES = {
 SECOND_SOURCE = ("https://www.thisdaylive.com/2023/03/01/"
                  "live-updates-final-results-of-2023-presidential-election-as-declared-by-inec-2/")
 INEC_REPORT = "https://thenigerialawyer.com/wp-content/uploads/2024/02/INEC-REPORT-2023.pdf"
+OFFICIAL = {
+    "2023": ("INEC, Report of the 2023 General Election (copy)", INEC_REPORT),
+    "2015": ("INEC, summary of the 2015 presidential results (archived)",
+             "https://web.archive.org/web/20190122012836/http://www.inecnigeria.org/wp-content/uploads/2015/04/summary-of-results.pdf"),
+    "2019": ("INEC, declaration of the 2019 presidential result (archived)",
+             "https://web.archive.org/web/20260312001430/https://www.inecnigeria.org/wp-content/uploads/2019/03/2019-GE-PRESIDENTIAL-ELECTION-RESULTS.pdf"),
+}
 
 
 def lean_output():
@@ -38,7 +51,10 @@ def spread_py(m, f, rows):
         if m == "wholeUnits":
             return 3 * full >= 2 * n
         whole, rem = divmod(2 * n, 3)
-        part = sum(12 * r["votes"] >= rem * r["total"] for r in rs)
+        if m == "scaled":   # the petitioner's arithmetic, written out as argued
+            part = sum(4 * (rem * r["votes"]) >= rem * r["total"] for r in rs)
+        else:
+            part = sum(12 * r["votes"] >= rem * r["total"] for r in rs)
         return full >= whole and (rem == 0 or part >= whole + 1)
 
     if f == "oneOfTheStates":
@@ -94,7 +110,19 @@ def main():
         cands = sorted(y["cands"].values(), key=lambda c: -c["national"])
         out[year] = {"candidates": cands, "units": len(cands[0]["rows"]), "second": y["second"],
                      "first": y.get("first"), "note": SOURCES[year][1],
-                     "official": INEC_REPORT if year == "2023" else None}
+                     "official": OFFICIAL.get(year)}
+    summary = []
+    for year in sorted(out):
+        if not year.isdigit():
+            continue
+        d = out[year]
+        win = next((c for c in d["candidates"] if c["verdicts"]["wholeUnits|oneOfTheStates"]["elected"]
+                    or c["verdicts"]["fractional|oneOfTheStates"]["elected"]), d["candidates"][0])
+        passed = sum(r["quarter"] for r in win["rows"])
+        summary.append({"year": year, "party": win["code"], "passed": passed, "units": d["units"],
+                        "fct": next((r["quarter"] for r in win["rows"] if r["fct"]), None),
+                        "verdicts": {k: v["elected"] for k, v in win["verdicts"].items()}})
+    out["summary"] = summary
     page = (ROOT / "site/template.html").read_text(encoding="utf-8")
     blob = json.dumps(out, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     (ROOT / "site/index.html").write_text(page.replace("/*DATA*/null", blob), encoding="utf-8", newline="\n")

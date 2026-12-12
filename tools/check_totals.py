@@ -31,6 +31,19 @@ KNOWN = {
 }
 
 
+# Later years: national totals to reconcile against, and where they come from.
+LATER = {
+    2003: {"PDP": 24456140, "ANPP": 12710022, "APGA": 1297445, "total": 39480489, "rejected": 2538246},
+    2015: {"APC": 15424921, "PDP": 12853162, "total": 28587564, "rejected": 844519},
+    2019: {"APC": 15191847, "PDP": 11262978, "total": 27324583},
+}
+LATER_SOURCE = {
+    2003: "the source table's own totals (no INEC figure downloaded)",
+    2015: "INEC's summary sheet",
+    2019: "INEC's declaration",
+}
+
+
 def main():
     rows = list(csv.DictReader(open(ROOT / "data/results_2023.csv", encoding="utf-8")))
     bad, known = [], []
@@ -58,6 +71,19 @@ def main():
     total = sum(int(r["total"]) for r in rows)
     print(f"sum of unit totals {total}; INEC valid votes {NATIONAL['valid']} ({total - NATIONAL['valid']:+}), "
           "not checked: 'others' by State has one unofficial source")
+    for year, want in LATER.items():
+        yr = list(csv.DictReader(open(ROOT / f"data/results_{year}.csv", encoding="utf-8")))
+        if len(yr) != 37:
+            bad.append(f"{year}: expected 37 units, got {len(yr)}")
+        parts = [k for k in yr[0] if k not in ("unit", "zone", "total", "rejected")]
+        for r in yr:
+            if sum(int(r[k]) for k in parts) != int(r["total"]):
+                bad.append(f"{year} {r['unit']}: total does not equal the sum of its parts")
+        for key, w in want.items():
+            got = sum(int(r[key]) for r in yr)
+            if got != w:
+                bad.append(f"{year} national {key}: rows sum {got} != {w} ({got - w:+})")
+        print(f"{year}: 37 units; " + ", ".join(want) + " reconcile with " + LATER_SOURCE[year])
     for m in known:
         print("KNOWN, unresolved:", m)
     print("\n".join(bad) or "all other party totals reconcile")

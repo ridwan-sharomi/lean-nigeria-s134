@@ -12,9 +12,9 @@
     }
   ],
   "corpus": {
-    "description": "1999 Constitution ss 134 and 299; 2023 results for 36 States and the FCT; 1979 State shares",
-    "size": "11 verified quotations; 37 units (2023), 19 (1979)",
-    "official_source": "partly (Constitution consolidation; INEC report for national and zonal totals; State rows secondary)"
+    "description": "1999 Constitution ss 134, 299 and 320; State results for 2003, 2015, 2019 and 2023 (37 units each); 1979 State shares; NigeriaLII summary of Awolowo v Shagari (1979)",
+    "size": "21 verified quotations; 5 elections on real returns",
+    "official_source": "partly (Constitution consolidation; INEC sheet for 2015 State rows; INEC national totals for 2015, 2019, 2023; other State rows secondary)"
   },
   "repo": {
     "url": "https://github.com/futuresan/lean-nigeria-s134",
@@ -29,7 +29,7 @@
   "approach": {
     "route": "C (with B)",
     "bommarito_level": "L3",
-    "summary": "Rounding of two-thirds, the status of the FCT and three meanings of 'majority' are parameters; first-ballot verdicts for 1979 and 2023 under each reading are kernel theorems, with general properties over all returns."
+    "summary": "Rounding of two-thirds (3 readings, incl. the 1979 petitioner's), the status of the FCT and three meanings of 'majority' are parameters. First-ballot verdicts for 1979, 2003, 2015, 2019 and 2023 are kernel theorems, with an answer-key theorem per year; general properties over all returns include voiding a State never helps and the petitioner's method equals rounding up."
   },
   "geo": {
     "lat": 9.08,
@@ -44,7 +44,7 @@
     },
     {
       "id": "calc-properties",
-      "evidence": "Theorems.lean: gain_keeps_winner, at_most_one"
+      "evidence": "Theorems.lean: gain_keeps_winner, at_most_one, void_never_helps, scaled_eq_wholeUnits"
     },
     {
       "id": "procedure",
@@ -52,7 +52,7 @@
     },
     {
       "id": "differential",
-      "evidence": "tools/build_site.py: Python re-implementation must agree with Lean on 36 verdicts"
+      "evidence": "tools/build_site.py: Python re-implementation must agree with Lean on 96 verdicts"
     },
     {
       "id": "source-fidelity",

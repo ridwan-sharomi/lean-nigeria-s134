@@ -2,6 +2,8 @@ import Nigeria134.Rule
 
 /-! # Theorems that hold for every possible return -/
 
+set_option linter.unusedSectionVars false
+
 namespace Nigeria134
 
 variable {P : Type}
@@ -28,14 +30,43 @@ theorem wholeUnits_implies_fractional_in (p : P) (us : List (Tally P))
   have hm : us.countP (quarter p) ≤ us.countP (partQuarter (2 * us.length % 3) p) := by
     apply List.countP_mono_left
     intro t _ ht
-    simp only [quarter, partQuarter, decide_eq_true_eq] at ht ⊢
+    simp only [quarter, partQuarter, Bool.and_eq_true, decide_eq_true_eq] at ht ⊢
     have h3 : 2 * us.length % 3 ≤ 3 := by omega
     have := Nat.mul_le_mul_right t.total h3
-    omega
+    exact ⟨ht.1, by omega⟩
   refine ⟨by omega, ?_⟩
   by_cases h0 : 2 * us.length % 3 = 0
   · exact Or.inl h0
   · exact Or.inr (by omega)
+
+/-! ## 2a. The petitioner's 1979 method is just rounding up
+
+Scaling the candidate's own votes by two-thirds as well as the total cancels
+the fraction out: the thirteenth State then needs a full quarter. -/
+
+theorem scaledPart_eq_quarter (rem : Nat) (hr : 0 < rem) (p : P) (t : Tally P) :
+    scaledPart rem p t = quarter p t := by
+  simp only [scaledPart, quarter]
+  congr 1
+  apply decide_eq_decide.mpr
+  rw [Nat.mul_left_comm]
+  exact Nat.mul_le_mul_left_iff hr
+
+theorem scaled_eq_wholeUnits (p : P) (us : List (Tally P)) :
+    spreadIn .scaled p us = spreadIn .wholeUnits p us := by
+  have hc : 0 < 2 * us.length % 3 →
+      us.countP (scaledPart (2 * us.length % 3) p) = us.countP (quarter p) := fun hr =>
+    List.countP_congr (fun t _ => by rw [scaledPart_eq_quarter _ hr])
+  rw [Bool.eq_iff_iff]
+  simp only [spreadIn, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+  by_cases h0 : 2 * us.length % 3 = 0
+  · constructor
+    · rintro ⟨h1, _⟩; omega
+    · intro h; exact ⟨by omega, Or.inl h0⟩
+  · rw [hc (by omega)]
+    constructor
+    · rintro ⟨h1, h2 | h2⟩ <;> omega
+    · intro h; exact ⟨by omega, Or.inr (by omega)⟩
 
 theorem wholeUnits_implies_fractional (f : FCTRule) (r : Return P) (p : P)
     (h : spread ⟨.wholeUnits, f⟩ r p = true) : spread ⟨.fractional, f⟩ r p = true := by
@@ -85,15 +116,15 @@ variable [DecidableEq P]
 
 theorem quarter_bump (p : P) (d : Nat) (t : Tally P) (h : quarter p t = true) :
     quarter p (bump p d t) = true := by
-  simp only [quarter, bump, decide_eq_true_eq, ite_eq_left] at h ⊢
-  omega
+  simp only [quarter, bump, Bool.and_eq_true, decide_eq_true_eq, ite_eq_left] at h ⊢
+  exact ⟨h.1, by omega⟩
 
 theorem partQuarter_bump (rem : Nat) (hr : rem ≤ 2) (p : P) (d : Nat) (t : Tally P)
     (h : partQuarter rem p t = true) : partQuarter rem p (bump p d t) = true := by
-  simp only [partQuarter, bump, decide_eq_true_eq, ite_eq_left] at h ⊢
+  simp only [partQuarter, bump, Bool.and_eq_true, decide_eq_true_eq, ite_eq_left] at h ⊢
   have := Nat.mul_le_mul_right d hr
   rw [Nat.mul_add]
-  omega
+  exact ⟨h.1, by omega⟩
 
 theorem countP_gain (q : Tally P → Bool) (p : P) (δ : Tally P → Nat) (us : List (Tally P))
     (h : ∀ t, q t = true → q (bump p (δ t) t) = true) :
@@ -106,6 +137,10 @@ theorem spreadIn_gain (m : TwoThirds) (p : P) (δ : Tally P → Nat) (us : List 
   have hq := countP_gain (quarter p) p δ us (fun t => quarter_bump p (δ t) t)
   cases m
   · simp only [spreadIn, decide_eq_true_eq, List.length_map] at h ⊢
+    omega
+  rotate_left
+  · rw [scaled_eq_wholeUnits] at h ⊢
+    simp only [spreadIn, decide_eq_true_eq, List.length_map] at h ⊢
     omega
   · have hp := countP_gain (partQuarter (2 * us.length % 3) p) p δ us
       (fun t => partQuarter_bump _ (by omega) p (δ t) t)
@@ -155,6 +190,93 @@ theorem gain_keeps_winner (rd : Reading) (r : Return P) (p : P) (δ : Tally P �
     · refine Or.inr ?_
       simp only [ite_eq_right e, ite_eq_left]
       omega
+
+/-! ## 3a. Voiding a State never helps anyone
+
+Buhari v Obasanjo (2005): voiding the election in a State does not change the
+base of the two-thirds calculation. Here the voided State stays in the count of
+units, and nobody can pass in it. -/
+
+/-- Void the election in the unit called `s`. -/
+def voidUnit (s : String) (r : Return P) : Return P :=
+  { r with units := r.units.map (fun t => if t.name = s then { t with voided := true } else t) }
+
+theorem countP_void (q : Tally P → Bool) (s : String) (us : List (Tally P))
+    (hq : ∀ t : Tally P, q { t with voided := true } = true → q t = true) :
+    (us.map (fun t => if t.name = s then { t with voided := true } else t)).countP q
+      ≤ us.countP q := by
+  rw [List.countP_map]
+  apply List.countP_mono_left
+  intro t _ ht
+  simp only [Function.comp] at ht
+  split at ht
+  · exact hq t ht
+  · exact ht
+
+theorem filter_map_comm (f : Tally P → Bool) (g : Tally P → Tally P) (us : List (Tally P))
+    (hf : ∀ t, f (g t) = f t) : (us.map g).filter f = (us.filter f).map g := by
+  induction us with
+  | nil => rfl
+  | cons t ts ih => cases h : f t <;> simp [hf, h, ih]
+
+theorem filter_void (f : Tally P → Bool) (s : String) (us : List (Tally P))
+    (hf : ∀ t : Tally P, f { t with voided := true } = f t) :
+    (us.map (fun t => if t.name = s then { t with voided := true } else t)).filter f
+      = (us.filter f).map (fun t => if t.name = s then { t with voided := true } else t) :=
+  filter_map_comm f _ us (fun t => by split; exact hf t; rfl)
+
+theorem spreadIn_void (m : TwoThirds) (p : P) (s : String) (us : List (Tally P))
+    (h : spreadIn m p (us.map (fun t => if t.name = s then { t with voided := true } else t)) = true) :
+    spreadIn m p us = true := by
+  have hq := countP_void (quarter p) s us (fun t ht => by simp [quarter] at ht)
+  cases m
+  · simp only [spreadIn, decide_eq_true_eq, List.length_map] at h ⊢
+    omega
+  rotate_left
+  · rw [scaled_eq_wholeUnits] at h ⊢
+    simp only [spreadIn, decide_eq_true_eq, List.length_map] at h ⊢
+    omega
+  · have hp := countP_void (partQuarter (2 * us.length % 3) p) s us
+      (fun t ht => by simp [partQuarter] at ht)
+    simp only [spreadIn, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+      List.length_map] at h ⊢
+    obtain ⟨h1, h2⟩ := h
+    refine ⟨by omega, ?_⟩
+    rcases h2 with h2 | h2
+    · exact Or.inl h2
+    · exact Or.inr (by omega)
+
+/-- Whoever meets the spread with a State voided also met it before. -/
+theorem void_never_helps (rd : Reading) (r : Return P) (p : P) (s : String)
+    (h : spread rd (voidUnit s r) p = true) : spread rd r p = true := by
+  obtain ⟨m, f⟩ := rd
+  cases f
+  · exact spreadIn_void m p s _ h
+  · simp only [spread, voidUnit, Bool.and_eq_true] at h ⊢
+    rw [filter_void (fun t => !t.isFCT) s _ (fun _ => rfl),
+        filter_void (fun t => t.isFCT) s _ (fun _ => rfl)] at h
+    refine ⟨spreadIn_void m p s _ h.1, ?_⟩
+    rw [List.all_map, List.all_eq_true] at h
+    rw [List.all_eq_true]
+    intro t ht
+    have := h.2 t ht
+    simp only [Function.comp] at this
+    split at this
+    · simp [quarter] at this
+    · exact this
+
+/-! ## 3b. Enough States is enough, however two-thirds is counted -/
+
+/-- With the FCT as one of the States, a quarter in at least two-thirds of the
+units (rounded up) meets the spread under every rounding reading. -/
+theorem spread_of_count (m : TwoThirds) (r : Return P) (p : P)
+    (h : 2 * r.units.length ≤ 3 * r.units.countP (quarter p)) :
+    spread ⟨m, .oneOfTheStates⟩ r p = true := by
+  have hw : spreadIn .wholeUnits p r.units = true := by simpa [spreadIn] using h
+  cases m
+  · exact hw
+  · exact wholeUnits_implies_fractional_in p _ hw
+  · simp only [spread]; rw [scaled_eq_wholeUnits]; exact hw
 
 /-! ## 4. A second candidate, when there is one, is not the first -/
 

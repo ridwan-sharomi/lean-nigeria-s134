@@ -26,8 +26,9 @@ def text():
     write("Nigeria134/Text.lean", "\n".join(out))
 
 
-def case(name, parties, national, units):
-    """units: list of (name, isFCT, {party: votes}, total)."""
+def case(name, parties, national, units, cast=None):
+    """units: list of (name, isFCT, {party: votes}, total). `cast`, if given, maps a
+    unit to its total including rejected ballots, and adds `electionCast`."""
     out = [BANNER, "import Nigeria134.Rule\n", f"namespace Nigeria134.{name}\n",
            "inductive Party where\n  | " + " | ".join(parties) + "\n  deriving DecidableEq, Repr\n",
            "def tally (name : String) (isFCT : Bool) (" + " ".join(p.lower() for p in parties)
@@ -39,7 +40,13 @@ def case(name, parties, national, units):
            "def election : Return Party :=\n  { candidates := [" + ", ".join("." + p for p in parties)
            + "],\n    national := fun\n" + "\n".join(f"      | .{p} => {national[p]}" for p in parties)
            + ",\n    units }\n",
-           f"end Nigeria134.{name}\n"]
+           ]
+    if cast:
+        out.append("/-- The same return, with rejected ballots counted as votes cast. -/\n"
+                   "def electionCast : Return Party :=\n  { election with units :=\n    ["
+                   + ",\n     ".join(f'tally {lit(n)} {str(f).lower()} ' + " ".join(str(v[p]) for p in parties)
+                                    + f" {cast[n]}" for n, f, v, t in units) + "] }\n")
+    out.append(f"end Nigeria134.{name}\n")
     write(f"Nigeria134/Cases/{name}Data.lean", "\n".join(out))
 
 
@@ -61,8 +68,87 @@ def y1979():
          [(r["unit"], False, {p: int(r[p + "_bp"]) for p in parties}, 10000) for r in rows])
 
 
+# INEC's declared national totals (Wikipedia's table totals for 2003, which no
+# INEC document downloaded here confirms).
+NATIONAL = {
+    2003: {"PDP": 24456140, "ANPP": 12710022, "APGA": 1297445},
+    2015: {"APC": 15424921, "PDP": 12853162},
+    2019: {"APC": 15191847, "PDP": 11262978},
+}
+WINNER = {2003: "PDP", 2015: "APC", 2019: "APC"}
+REJECTED_RATE = {2019: (1289607, 27324583)}  # INEC declaration, national
+
+
+def quarter(v, t):
+    return t <= 4 * v
+
+
+def later_year(year):
+    parties = list(NATIONAL[year])
+    rows = list(csv.DictReader(open(ROOT / f"data/results_{year}.csv", encoding="utf-8")))
+    units = [(r["unit"], r["unit"] == "FCT", {p: int(r[p]) for p in parties}, int(r["total"])) for r in rows]
+    cast = {r["unit"]: int(r["total"]) + int(r["rejected"]) for r in rows} if "rejected" in rows[0] else None
+    case(f"Y{year}", parties, NATIONAL[year], units, cast)
+
+    w = WINNER[year]
+    n = sum(quarter(v[w], t) for _, _, v, t in units)
+    fct = next(quarter(v[w], t) for name, f, v, t in units if f)
+    states = sum(quarter(v[w], t) for _, f, v, t in units if not f)
+    sep = fct and 2 * 36 <= 3 * states
+    close = min(((4 * v[w] - t) // 4, name) for name, _, v, t in units if quarter(v[w], t))
+    out = [BANNER, f"import Nigeria134.Cases.Y{year}Data\nimport Nigeria134.Theorems\n",
+           f"/-! # {year}\n\nAnswer key: INEC declared {w}. `winner_elected` must hold. -/\n",
+           f"namespace Nigeria134.Y{year}\n",
+           "theorem thirty_seven_units : election.units.length = 37 := by decide\n",
+           f"theorem winner_highest : highest election .{w} = true := by decide\n",
+           f"/-- Answer key: {w} is deemed elected with the FCT as one of the States, under\nall three ways of counting two-thirds. -/\n"
+           f"theorem winner_elected (m : TwoThirds) :\n    deemedElected ⟨m, .oneOfTheStates⟩ election .{w} = true := by\n"
+           f"  cases m <;> decide\n",
+           f"/-- {w} had a quarter in {n} of 37 units; 25 are needed on rounding up, 24⅔ on the\n1979 fraction. -/\n"
+           f"theorem winner_count : election.units.countP (quarter .{w}) = {n} := by decide\n",
+           f"theorem winner_fct : (election.units.filter (·.isFCT)).all (quarter .{w}) = {str(fct).lower()} := by decide\n",
+           f"/-- With the FCT as a separate requirement as well. -/\n"
+           f"theorem winner_separate (m : TwoThirds) :\n    deemedElected ⟨m, .separateRequirement⟩ election .{w} = {str(sep).lower()} := by\n"
+           f"  cases m <;> decide\n",
+           f"/-- The closest unit {w} passed: {close[1]}, about {close[0]:,} votes above a quarter. -/\n"
+           f"theorem closest_pass :\n    (election.units.filter (fun t => quarter .{w} t && !decide (t.total ≤ 4 * (t.votes .{w} - {close[0] + 1})))).map (·.name)\n"
+           f"      = [{lit(close[1])}] := by decide\n"]
+    misses = [((t - 4 * v[w] + 3) // 4, name) for name, _, v, t in units if not quarter(v[w], t)]
+    if misses:
+        short, name = min(misses)
+        out.append(f"/-- The closest unit {w} missed: {name}, about {short:,} votes short of a quarter. -/\n"
+                   f"theorem closest_miss :\n    (election.units.filter (fun t => !quarter .{w} t && decide (t.total ≤ 4 * (t.votes .{w} + {short})))).map (·.name)\n"
+                   f"      = [{lit(name)}] := by decide\n")
+    if cast:
+        out.append(f"/-- Counting rejected ballots as votes cast changes no verdict on {w}. -/\n"
+                   f"theorem cast_changes_nothing (m : TwoThirds) (f : FCTRule) :\n"
+                   f"    deemedElected ⟨m, f⟩ electionCast .{w} = deemedElected ⟨m, f⟩ election .{w} := by\n"
+                   f"  cases m <;> cases f <;> decide\n")
+    if year in REJECTED_RATE:
+        rej, valid = REJECTED_RATE[year]
+        k = -(-100 * rej // valid)
+        out.append(f"/-- Rejected ballots by State are not in the data. Nationally they were {rej:,} against\n"
+                   f"{valid:,} valid votes, under {k}%. With every unit's total {k}% higher, {w} is still elected. -/\n"
+                   f"theorem robust_to_rejected (m : TwoThirds) :\n    deemedElected ⟨m, .oneOfTheStates⟩\n"
+                   f"      {{ election with units := election.units.map (fun t =>\n"
+                   f"          {{ t with total := t.total + t.total * {k} / 100 }}) }} .{w} = true := by\n"
+                   f"  cases m <;> decide\n")
+    if 2 * 37 <= 3 * (n - 1):
+        out.append(f"/-- Buhari v Obasanjo (2005) (Text.buhari_obasanjo): voiding the election in some\n"
+                   f"States does not change the base. Whichever single unit is voided, {w} is still\n"
+                   f"elected, with the FCT as one of the States. -/\n"
+                   f"theorem survives_any_one_voided (m : TwoThirds) :\n"
+                   f"    (election.units.map (·.name)).all\n"
+                   f"      (fun s => deemedElected ⟨m, .oneOfTheStates⟩ (voidUnit s election) .{w}) = true := by\n"
+                   f"  cases m <;> decide\n")
+    out.append(f"end Nigeria134.Y{year}\n")
+    write(f"Nigeria134/Cases/Y{year}.lean", "\n".join(out))
+
+
 if __name__ == "__main__":
     text()
     y2023()
     y1979()
+    for year in NATIONAL:
+        later_year(year)
     print("generated Text.lean, Y1979Data.lean, Y2023Data.lean")

@@ -77,7 +77,7 @@ def withGap : Return Party :=
                  total := t.total - 10929 }
       else t) }
 
-/-- No verdict on APC changes, under any of the four readings. National totals
+/-- No verdict on APC changes, under any of the six readings (3 roundings, 2 FCT rules). National totals
 here are INEC's declared ones, so "highest" does not move. -/
 theorem northWest_gap_changes_no_verdict (m : TwoThirds) (f : FCTRule) :
     deemedElected ⟨m, f⟩ withGap .APC = deemedElected ⟨m, f⟩ election .APC := by
@@ -85,7 +85,7 @@ theorem northWest_gap_changes_no_verdict (m : TwoThirds) (f : FCTRule) :
 
 /-- "Votes cast" may include rejected ballots, which we lack State by State.
 Even if every unit's total were 4% higher (nationally rejected ballots are
-939,278 against 24,025,940 valid), APC is still elected where the FCT counts as
+939,278 against 24,025,940 valid: INEC's declaration, report PDF p 457), APC is still elected where the FCT counts as
 one of the States. -/
 theorem robust_to_four_percent_larger_totals (m : TwoThirds) :
     deemedElected ⟨m, .oneOfTheStates⟩

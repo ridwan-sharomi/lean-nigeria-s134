@@ -12,6 +12,9 @@ structure Tally (P : Type) where
   votes : P → Nat
   /-- "votes cast at the election" in this unit. -/
   total : Nat
+  /-- The election in this unit was voided. It still counts towards the number
+  of units (Buhari v Obasanjo (2005)), but nobody can pass in it. -/
+  voided : Bool := false
 
 structure Return (P : Type) where
   candidates : List P
@@ -25,6 +28,10 @@ inductive TwoThirds where
   /-- 1979 (FEDECO's method): 12 whole States, and a quarter of two-thirds of
   the votes in a thirteenth. -/
   | fractional
+  /-- 1979 (the petitioner, and Eso JSC): as `fractional`, but the candidate's
+  own votes in the thirteenth State are scaled down by the same two-thirds.
+  `scaled_eq_wholeUnits` proves this is the same as rounding up. -/
+  | scaled
   deriving DecidableEq, Repr
 
 /-- How the words "and the Federal Capital Territory, Abuja" work. -/
@@ -43,11 +50,18 @@ structure Reading where
 variable {P : Type}
 
 /-- "not less than one-quarter of the votes cast" in a unit. -/
-def quarter (p : P) (t : Tally P) : Bool := decide (t.total ≤ 4 * t.votes p)
+def quarter (p : P) (t : Tally P) : Bool :=
+  !t.voided && decide (t.total ≤ 4 * t.votes p)
 
-/-- At least a quarter of `rem` thirds of the votes cast in a unit. -/
+/-- The lead judgment in 1979 (holding 7): all of the candidate's votes in the
+unit, against a quarter of `rem` thirds of all the votes cast there. -/
 def partQuarter (rem : Nat) (p : P) (t : Tally P) : Bool :=
-  decide (rem * t.total ≤ 12 * t.votes p)
+  !t.voided && decide (rem * t.total ≤ 12 * t.votes p)
+
+/-- The petitioner's method: `rem` thirds of the candidate's votes, against a
+quarter of `rem` thirds of all the votes cast. -/
+def scaledPart (rem : Nat) (p : P) (t : Tally P) : Bool :=
+  !t.voided && decide (rem * t.total ≤ 4 * (rem * t.votes p))
 
 /-- A quarter of the votes "in each of at least two-thirds" of the units `us`. -/
 def spreadIn : TwoThirds → P → List (Tally P) → Bool
@@ -56,6 +70,10 @@ def spreadIn : TwoThirds → P → List (Tally P) → Bool
       decide (2 * us.length / 3 ≤ us.countP (quarter p)) &&
       (decide (2 * us.length % 3 = 0) ||
        decide (2 * us.length / 3 + 1 ≤ us.countP (partQuarter (2 * us.length % 3) p)))
+  | .scaled, p, us =>
+      decide (2 * us.length / 3 ≤ us.countP (quarter p)) &&
+      (decide (2 * us.length % 3 = 0) ||
+       decide (2 * us.length / 3 + 1 ≤ us.countP (scaledPart (2 * us.length % 3) p)))
 
 /-- s.134(2)(b) under a reading. -/
 def spread : Reading → Return P → P → Bool

@@ -17,8 +17,8 @@ a{color:var(--accent)}
 .muted{color:var(--muted);font-size:.9rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
 .controls{display:flex;flex-wrap:wrap;gap:12px}
-label{display:flex;flex-direction:column;font:.8rem system-ui,sans-serif;color:var(--muted);gap:4px}
-select{font:1rem system-ui,sans-serif;padding:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+label{min-width:0;max-width:100%;display:flex;flex-direction:column;font:.8rem system-ui,sans-serif;color:var(--muted);gap:4px}
+select{max-width:100%;font:1rem system-ui,sans-serif;padding:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font:.9rem system-ui,sans-serif}
 th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
@@ -33,25 +33,31 @@ th:first-child,td:first-child{text-align:left}
 <p class="muted">Every verdict below was computed by Lean 4 from the model in this repository. This page only displays it.</p>
 <div class="card" id="quote"></div>
 <div class="card controls">
-<label>Election<select id="year"><option value="2023">2023</option><option value="1979">1979</option></select></label>
-<label>Counting "two-thirds"<select id="m"><option value="wholeUnits">Round up to whole units</option><option value="fractional">1979 fraction (FEDECO)</option></select></label>
-<label>The FCT<select id="f"><option value="oneOfTheStates">Counts as one of the States</option><option value="separateRequirement">Separate extra requirement</option></select></label>
+<label>Election<select id="year"><option value="2023">2023</option><option value="2019">2019</option><option value="2015">2015</option><option value="2003">2003</option><option value="1979">1979</option></select></label>
+<label>Counting "two-thirds"<select id="m"><option value="wholeUnits">Round up to whole units (open under s.134)</option><option value="fractional">1979 fraction: 12⅔ of 19 (accepted by the 1979 lead judgment)</option><option value="scaled">1979 petitioner: scale the 13th State's own votes too</option></select></label>
+<label>The FCT<select id="f"><option value="oneOfTheStates">Counts as one of the States</option><option value="separateRequirement">Separate extra requirement (rejected, Supreme Court 2023)</option></select></label>
 <label>Show State by State for<select id="party"></select></label>
 </div>
 <div class="card" id="outcome" aria-live="polite"></div>
+<p class="muted" id="court"></p>
 <div class="scroll"><table id="cands"></table></div>
 <h2 id="unithead"></h2>
 <p class="muted" id="srcnote"></p>
 <p class="muted" id="official"></p>
 <div class="scroll"><table id="units"></table></div>
+<h2>Has the spread requirement ever decided an election?</h2>
+<p class="muted">The declared winner in every year that can be checked, under the reading chosen above. "Needed" is 25 of 37 on rounding up, 24⅔ on the 1979 fraction.</p>
+<div class="scroll"><table id="summary"></table></div>
+<p class="muted">2007 and 2011 are not in the table. No State by State figures for 2007 could be found, so compliance with s.134(2)(b) cannot be checked from the public record. For 2011, a press report of INEC's declaration says the winner had a quarter in 31 States; Lean proves that 31 of 37 meets the spread on every rounding, but the State figures themselves were not found. 1983, 1993 and 1999 are left out: 1983 and 1999 ran under different laws, and 1993 was annulled before any declaration.</p>
 <h2>What this page cannot answer</h2>
 <div class="card">
 <ul>
 <li>Which reading is right in law. Lean proves what follows from a reading, nothing more.</li>
 <li>Whether the figures are true. It does not look at rigging, over-voting, result uploads or any petition ground.</li>
 <li>Anything outside s.134(2) and the choice of the second candidate in s.134(3)(b). Qualification, nomination and the later ballots in s.134(4) and (5) are not modelled.</li>
-<li>Official State-level figures. State rows come from published tables of INEC's announcements, not from Form EC8D scans. One North West APC gap of 10,929 against INEC's report is unresolved.</li>
-<li>The effect of rejected ballots State by State, if "votes cast" includes them.</li>
+<li>Official State-level figures, except 2015 (INEC's own sheet). Other years use published tables of INEC's announcements, not Form EC8D scans. For 2023, one North West APC gap of 10,929 against INEC's report is unresolved. 2003 rests on one secondary table.</li>
+<li>The effect of rejected ballots State by State, if "votes cast" includes them, for 2019 and 2023. For 2003 and 2015, Lean proves that counting them changes no verdict.</li>
+<li>Whether a court would have upheld a return anyway. In 1979 the lead judgment said it would have saved the result under the Decree's substantial-compliance section even on 13 States.</li>
 </ul>
 </div>
 </main>
@@ -76,6 +82,8 @@ function render() {
   if (!winner && d.second.moreThanHalf) out += " First: " + d.first + ". Second: " + d.second.moreThanHalf + " if \"majority\" means more than half; " + d.second.mostVotes + " if it means the most votes of all; " + d.second.mostOfRemaining + " if it means the most votes among the remaining candidates.";
   if (y === "1979") out += " (There was no FCT unit in 1979, so the FCT choice changes nothing.)";
   $("outcome").textContent = out;
+  $("court").textContent = y === "1979" ? "What the court did: the lead judgment accepted 12⅔ and added that, even on 13, it would have upheld the result under s.111 of the Decree (substantial compliance). Obaseki JSC held 13, found non-compliance, and still dismissed the appeal because its effect on the result was not proved. Eso JSC dissented. Source: NigeriaLII summary of the judgment."
+    : y === "2023" ? "What the court did: the Supreme Court held that the FCT counts as one of the States, and upheld the return." : "";
   $("cands").replaceChildren(row(["Party", "Total votes", "Highest", "Spread met", "Deemed elected"], true),
     ...d.candidates.map(c => row([c.code, fmt(c.national), mark(c.highest), mark(c.verdicts[key].spread), mark(c.verdicts[key].elected)])));
   const units = d.units, pc = d.candidates.find(c => c.code === p);
@@ -83,12 +91,16 @@ function render() {
   $("unithead").textContent = p + ": a quarter in " + passed + " of " + units + " units";
   $("srcnote").textContent = d.note;
   $("official").replaceChildren();
-  if (d.official) $("official").append("Official check for national and zonal totals: ", link("INEC, Report of the 2023 General Election (copy)", d.official));
+  if (d.official) $("official").append("Official check: ", link(d.official[0], d.official[1]));
   const isShare = y === "1979";
   // The 1979 fraction applies only to the group that three does not divide. A separately
   // required FCT needs a full quarter, and 36 States divide evenly.
   const group = f === "oneOfTheStates" ? pc.rows : pc.rows.filter(x => !x.fct);
   const fraction = m === "fractional" && (2 * group.length) % 3 !== 0;
+  $("summary").replaceChildren(row(["Election", "Declared winner", "Units with a quarter", "Needed", "Spare units", "FCT", "Deemed elected"], true),
+    ...D.summary.slice().reverse().map(s => { const need = s.units === 19 ? (m === "fractional" ? "12⅔" : "13") : (m === "fractional" && f === "oneOfTheStates" ? "24⅔" : f === "oneOfTheStates" ? "25" : "24 + FCT");
+      const spare = s.passed - Math.ceil(2 * s.units / 3);
+      return row([s.year, s.party, s.passed + " of " + s.units, need, spare >= 0 ? "+" + spare : String(spare), s.fct === null ? "none" : (s.fct ? "yes" : "no"), mark(s.verdicts[m + "|" + f])]); }));
   const partOnly = r => fraction && r.part && !(r.fct && f === "separateRequirement");
   $("units").replaceChildren(row([isShare ? "State" : "State / FCT", isShare ? "Share of State vote" : p + " votes", isShare ? "" : "Unit total", "A quarter?", "Source"], true),
     ...pc.rows.map(r => row([r.name, isShare ? (r.votes / 100).toFixed(2) + "%" : fmt(r.votes) + " (" + (100 * r.votes / r.total).toFixed(2) + "%)", isShare ? "" : fmt(r.total),
