@@ -57,10 +57,9 @@ The Sokoto figure in 2003 deserves care. It rests on one secondary table, and a 
 
 ## 4. Still open
 
-1. The author's own view on "majority" in s.134(3)(b).
-2. The Gazette text of s.134(2)(b), to settle "each of".
-3. The 2011 annexure (Annexure VIII(a) of INEC's report on the 2011 elections), if a complete copy can be found.
-4. The first page of the *Atiku* report, for the citation.
+1. The Gazette text of s.134(2)(b), to settle "each of".
+2. The 2011 annexure (Annexure VIII(a) of INEC's report on the 2011 elections), if a complete copy can be found.
+3. The first page of the *Atiku* report, for the citation.
 
 [^1]: *Awolowo v Shagari* (SC.62/1979) [1979] NGSC 11, (1979) All NLR 105, NigeriaLII summary, pp 3-9 of the downloaded PDF.
 [^2]: *Atiku v INEC (No 2)* [2023] 19 NWLR (Pt 1917), SC/CV/935/2023, PDF p 77 (Abba Aji JSC). The copy used does not show the report's first page.

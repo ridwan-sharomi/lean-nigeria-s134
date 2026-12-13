@@ -4,7 +4,7 @@ Ridwan Oluwabusayo Sharomi, European Master's Programme in Human Rights and Demo
 
 A Nigerian presidential candidate needs more than the highest number of votes. Section 134(2)(b) of the 1999 Constitution also requires not less than one-quarter of the votes in at least two-thirds of the States "and the Federal Capital Territory, Abuja".[^1] The rule has been to the Supreme Court over what those words mean at least 3 times: in 1979 under an earlier law, in 2005, and again in 2023.[^2]
 
-This writing traces what follows from each reading. The author advances that a proof assistant cannot tell a court which reading is right, but it can show exactly what each reading costs, and that this is useful to a lawyer. Sections 1 and 2 set out the rule and the model; 3 reports the results for 1979 and 2023; 4 traces every election held under the section; 5 and 6 anticipate an objection and state the limits. A separate review, `docs/REVIEW.md`, reads the project against the 1979 judgment.
+This writing traces what follows from each reading. The author advances that a proof assistant cannot tell a court which reading is right, but it can show exactly what each reading costs, and that this is useful to a lawyer. Sections 1 and 2 set out the rule and the model; 3 reports the results for 1979 and 2023; 4 traces every election held under the section; 5 gives the author's own view on "majority"; 6 and 7 anticipate an objection and state the limits. A separate review, `docs/REVIEW.md`, reads the project against the 1979 judgment.
 
 ## 1. Three open words
 
@@ -70,13 +70,29 @@ For 2011 the State figures could not be found. A press report of INEC's declarat
 
 3 elections are left out. 1983 and 1999 were held before this Constitution came into force on 29 May 1999,[^9] so s.134 did not govern them. 1993 was annulled before a winner was declared.[^10]
 
-## 5. An objection
+## 5. The author's view on "majority"
+
+The model does not choose between the 3 readings. The author does: "majority" in section 134(3)(b) means more than half of all the votes cast in the State.[^5]
+
+First, the words change. Section 134(2)(a) asks for "the highest number of votes cast at the election". Section 134(3)(a) speaks of the candidate "who scored the highest number of votes". Section 134(3)(b), the very next paragraph, speaks of "a majority of votes".[^11] Where the drafter meant the most votes, the drafter said so, twice. In *Atiku*, Okoro JSC wholly endorsed the holding of the court below that section 134(2) "talks of the highest number of votes cast at the election" and "not majority of votes cast".[^12] Granted that the court was deciding section 134(2) and had no second election before it. The holding still shows that the 2 phrases are not one.
+
+Secondly, there is a pattern. In the provisions on electing the President, the Constitution writes "majority" where the contest has 2 sides: YES against NO for a lone candidate, a race between 2 candidates, and the run-off itself. Once the field grows beyond 2, section 134(2)(a) drops the word and writes "highest number".[^13] An objection might be that in a 2-sided contest, more than half and more than the rival are the same thing, so these uses cannot tell us which was meant. That is correct as far as it goes. The answer is that the drafter changed the words at exactly the point where the 2 meanings part ways.
+
+Thirdly, the other readings need words the section does not have. To read "majority" as the most votes of all is to write section 134(3)(a) into section 134(3)(b). To read it as the most votes among the remaining candidates is to add "of the votes cast for the remaining candidates". The phrase "among the remaining candidates" tells us who may be chosen. It does not tell us whose votes to leave out of the count.
+
+The strongest objection is practical. In a crowded field, no remaining candidate may pass half in any State. On paper, the proviso breaks a tie between candidates "with majority of votes in the highest number of States". Practically, there would be no such candidate to choose between. This is where the author's reading is weakest. One answer is that the highest number is then zero, shared by all the remaining candidates, so that the highest total of votes decides. A court may well find that strained, since a candidate with a majority in no State is hardly a candidate with a majority of votes. It should also be said that the reading "most votes of all" does not escape the problem: if the leading candidate tops every State, nobody else has the most votes anywhere. Only the reading "most among the remaining" always produces a name, and it does so by adding words. The cure for the gap belongs to the National Assembly, by amendment.
+
+The choice is not academic. Had the FCT been a separate requirement in 2023, a reading the Supreme Court rejected, LP would have faced APC on the author's view, having more than half in 8 units to PDP's 4 (7 to 4 without the FCT). On either of the other 2 readings, PDP would have faced APC.[^14] One word decides which party gets a second chance.
+
+The same formula governs the second election for Governor, with local government areas in place of States.[^15] It is better settled before an election needs it.
+
+## 6. An objection
 
 An objection might be that all of this is arithmetic, and a spreadsheet could do it. Granted that the sums are easy. The response to that would be that a spreadsheet shows you one answer to one version of the question, and hides the choice that was made. Here the choice is written into the statement of each theorem, and the reader cannot get the result without seeing it. A spreadsheet also cannot prove that no possible set of returns elects 2 candidates.
 
 On paper, a formal model looks neutral. Practically, the person who writes the parameters decides which readings exist at all. A reading that nobody thought of is simply missing.
 
-## 6. What this does not do
+## 7. What this does not do
 
 - It does not say which reading is right in law.
 - It does not test whether the figures are true. Rigging, over-voting and uploads to the IReV portal are outside it.
@@ -113,3 +129,8 @@ The Lean code, the Python tools and the first draft of this text were written by
 [^8]: "Nigeria's INEC issues voting results of 2011 presidential election", USAfrica Online (18 April 2011).
 [^9]: 1999 Constitution (n 1), s 320; the dates of the 1983 and 1999 elections are from the Wikipedia pages listed in `sources/SOURCES.md`.
 [^10]: "1993 Nigerian presidential election", Wikipedia (secondary).
+[^11]: 1999 Constitution (n 1), ss 134(2)(a), 134(3)(a) and 134(3)(b).
+[^12]: *Atiku* (n 2), PDF p 66 (Okoro JSC).
+[^13]: 1999 Constitution (n 1), ss 133(a), 134(1)(a), 134(2)(a), 134(4)(a) and 134(5).
+[^14]: `Nigeria134/Cases/Y2023.lean`, theorems `second_candidate_moreThanHalf`, `second_candidate_mostVotes`, `second_candidate_mostOfRemaining`, `second_candidate_without_fct` and `majority_counts`.
+[^15]: 1999 Constitution (n 1), s 179(3)(b).
