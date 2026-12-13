@@ -13,7 +13,7 @@
 | No 1979 run-off | Apply s.134(3) to 1979 | The 1979 Decree had its own second stage. |
 | Party codes, no candidate names | Names | Nothing turns on the name. |
 | Lean 4 core only | Mathlib | Builds in seconds. |
-| Licence CC0 | MIT | Matches other entries on the map. Change `LICENSE` if you want attribution required. |
+| Licence CC0 | MIT | Matches other entries on the map. Change `LICENSE` if attribution should be required. |
 | 2023 figures from 2 publications, reconciled | Trust one table | Both tables had errors. ThisDay's also has some (Benue APC, Cross River NNPP, Zamfara PDP), so neither was trusted alone. |
 | A third rounding reading, the petitioner's (scale the candidate's own votes too) | Leave it out | It was argued in 1979, and proving it equals rounding up shows what the dispute was really about. |
 | A voided unit stays in the count of units and cannot be passed | Drop voided units from the count | *Buhari v Obasanjo* (2005): voiding does not change the base. |

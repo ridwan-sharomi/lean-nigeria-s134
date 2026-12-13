@@ -26,7 +26,7 @@ The source first. The 1979 document from NigeriaLII (*Awolowo v Shagari* (SC.62/
 
 ## 2. What a senior counsel would still press
 
-**Rounding under s.134 is open.** Two-thirds of 37 is 24⅔. In the decisions reviewed here, no court has had to decide whether that means 24 and a part, or 25. Section 3 below shows why: no winner has ever come close to line. *Done:* the explorer labels rounding "open under s.134", and the FCT as a separate requirement "rejected, Supreme Court 2023".
+**Rounding under s.134 is open.** Two-thirds of 37 is 24⅔. In the decisions reviewed here, no court has had to decide whether that means 24 and a part, or 25. Section 3 below shows why: no winner has ever come close to the line. *Done:* the explorer labels rounding "open under s.134", and the FCT as a separate requirement "rejected, Supreme Court 2023".
 
 **What "votes cast" means is unresolved.** The model uses valid votes. In 2023 Adamawa clears a quarter by about 96 votes, so the point is not academic. *Done:* for 2003 and 2015, where rejected ballots by State were found (INEC's own sheet for 2015; the one secondary table for 2003), `cast_changes_nothing` proves that counting them as votes cast changes no verdict. For 2019 only the national figure was found, so `robust_to_rejected` raises every unit total by 5%, more than the national rate. For 2023, where INEC's declaration gives 939,278 rejected against 24,025,940 valid (3.9%), the 4% theorem stands as the stated limit.
 
@@ -53,7 +53,7 @@ The tracing answers one question: has the spread requirement ever decided a pres
 
 In every year that can be checked, the declared winner is deemed elected under all 3 ways of counting two-thirds, with the FCT as one of the States. Each of these is an answer-key theorem (`winner_elected`; for 2023, `apc_elected_oneOfTheStates`): an error in the data or the rule that changed the verdict would make the build fail. Only in 2023 does any reading change a verdict, and that reading was rejected by the Supreme Court. The tightest year by units was 2015, with 2 States to spare.
 
-The Sokoto figure in 2003 deserve care. It rests on one secondary table, and a miss there changes nothing, since PDP passed in 32 units. It is reported because it is in the data. Nothing turns on it.
+The Sokoto figure in 2003 deserves care. It rests on one secondary table, and a miss there changes nothing, since PDP passed in 32 units. It is reported because it is in the data. Nothing turns on it.
 
 ## 4. Still open
 

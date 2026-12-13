@@ -2,7 +2,7 @@
 
 Ridwan Oluwabusayo Sharomi, European Master's Programme in Human Rights and Democratisation, Global Campus of Human Rights, Venice.
 
-A Nigerian presidential candidate needs more than the highest number of votes. Section 134(2)(b) of the 1999 Constitution also requires not less than one-quarter of the votes in at least two-thirds of the States "and the Federal Capital Territory, Abuja".[^1] The rule have been to the Supreme Court over what those words mean at least 3 times: in 1979 under an earlier law, in 2005, and again in 2023.[^2]
+A Nigerian presidential candidate needs more than the highest number of votes. Section 134(2)(b) of the 1999 Constitution also requires not less than one-quarter of the votes in at least two-thirds of the States "and the Federal Capital Territory, Abuja".[^1] The rule has been to the Supreme Court over what those words mean at least 3 times: in 1979 under an earlier law, in 2005, and again in 2023.[^2]
 
 This writing traces what follows from each reading. The author advances that a proof assistant cannot tell a court which reading is right, but it can show exactly what each reading costs, and that this is useful to a lawyer. Sections 1 and 2 set out the rule and the model; 3 reports the results for 1979 and 2023; 4 traces every election held under the section; 5 and 6 anticipate an objection and state the limits. A separate review, `docs/REVIEW.md`, reads the project against the 1979 judgment.
 
@@ -64,15 +64,15 @@ Has the spread requirement ever decided a presidential election under the 1999 C
 | 2019 | APC | 34 of 37 | 9 | Ebonyi, by about 943 votes | Rivers | a secondary table, checked |
 | 2023 | APC | 29 of 37 | 4 | Adamawa, by about 96 votes | Edo | 2 secondary tables, reconciled |
 
-Every winner who can be checked is deemed elected under all 3 ways of counting two-thirds. Each of these is an answer-key theorem: an error in the data or the rule that changed the verdict would make the build fail. The tightest year was 2015, it had 2 States to spare. Only in 2023 does a reading change a verdict, and the Supreme Court rejected that reading. For 2003 and 2015, where rejected ballots by State were found (INEC's own sheet for 2015, the secondary table for 2003), counting them as votes cast changes nothing.
+Every winner who can be checked is deemed elected under all 3 ways of counting two-thirds. Each of these is an answer-key theorem: an error in the data or the rule that changed the verdict would make the build fail. The tightest year was 2015, with 2 States to spare. Only in 2023 does a reading change a verdict, and the Supreme Court rejected that reading. For 2003 and 2015, where rejected ballots by State were found (INEC's own sheet for 2015, the secondary table for 2003), counting them as votes cast changes nothing.
 
-For 2011 the State figures could not be found. A press report of INEC's declaration says the winner had a quarter in 31 States;[^8] Lean proves that 31 of 37 is enough on any rounding. For 2007 no State figures were found at all, so compliance with s.134(2)(b) cannot be checked from public record. That is a finding in itself.
+For 2011 the State figures could not be found. A press report of INEC's declaration says the winner had a quarter in 31 States;[^8] Lean proves that 31 of 37 is enough on any rounding. For 2007 no State figures were found at all, so compliance with s.134(2)(b) cannot be checked from the public record. That is a finding in itself.
 
 3 elections are left out. 1983 and 1999 were held before this Constitution came into force on 29 May 1999,[^9] so s.134 did not govern them. 1993 was annulled before a winner was declared.[^10]
 
 ## 5. An objection
 
-An objection might be that all of this is arithmetic, and a spreadsheet could do it. Granted that the sums are easy. The response to that would be that a spreadsheet shows you one answer to one version of the question, and hides the choice that was made. Here the choice is written into the statement of each theorem, and the reader cannot get result without seeing it. A spreadsheet also cannot prove that no possible set of returns elects 2 candidates.
+An objection might be that all of this is arithmetic, and a spreadsheet could do it. Granted that the sums are easy. The response to that would be that a spreadsheet shows you one answer to one version of the question, and hides the choice that was made. Here the choice is written into the statement of each theorem, and the reader cannot get the result without seeing it. A spreadsheet also cannot prove that no possible set of returns elects 2 candidates.
 
 On paper, a formal model looks neutral. Practically, the person who writes the parameters decides which readings exist at all. A reading that nobody thought of is simply missing.
 
@@ -101,7 +101,7 @@ The [Lean Law Map](https://lszoszk.github.io/lean-law-map/) records other work o
 
 ## How this was made
 
-The Lean code, the Python tools and the first draft of this text were written by Claude (Anthropic), working under the author's direction. The author set the question and is responsible for checking the law. `docs/SPOTCHECK.md` lists what has to be checked by hand.
+The Lean code, the Python tools and the first draft of this text were written by Claude (Anthropic), working under the author's direction. The author set the question and is responsible for checking the law. `docs/SPOTCHECK.md` lists the items to be checked by hand, and the author reports that those checks were completed on 13 December 2026.
 
 [^1]: Constitution of the Federal Republic of Nigeria 1999 (as altered), s 134(2)(b).
 [^2]: *Awolowo v Shagari* (SC.62/1979) [1979] NGSC 11, (1979) 6-9 SC 51, (1979) All NLR 105; *Buhari v Obasanjo* (2005) 13 NWLR (Pt 941) 1; *Atiku v INEC (No 2)* [2023] 19 NWLR (Pt 1917), SC/CV/935/2023 (the copy used does not show the first page; Abba Aji JSC at 873-878).
