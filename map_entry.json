@@ -7,7 +7,7 @@
   "legal_domain": "Constitutional and election law (presidential elections)",
   "sources": [
     {
-      "url": "https://github.com/futuresan/lean-nigeria-s134",
+      "url": "https://github.com/ridwan-sharomi/lean-nigeria-s134",
       "title": "lean-nigeria-s134"
     }
   ],
@@ -17,7 +17,7 @@
     "official_source": "partly (Constitution consolidation; INEC sheet for 2015 State rows; INEC national totals for 2015, 2019, 2023; other State rows secondary)"
   },
   "repo": {
-    "url": "https://github.com/futuresan/lean-nigeria-s134",
+    "url": "https://github.com/ridwan-sharomi/lean-nigeria-s134",
     "licence": "CC0-1.0"
   },
   "replication": {
