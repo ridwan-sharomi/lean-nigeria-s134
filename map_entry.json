@@ -24,7 +24,7 @@
     "lean": "leanprover/lean4:v4.36.0",
     "mathlib": "no (core only)",
     "build": "lake build",
-    "ci": "pending first push"
+    "ci": "GitHub Actions: lake build, generated files, INEC totals and explorer cross-check"
   },
   "approach": {
     "route": "C (with B)",
