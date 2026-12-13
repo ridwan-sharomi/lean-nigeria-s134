@@ -1,5 +1,7 @@
 # What counts as two-thirds? Section 134 of Nigeria's Constitution in Lean 4
 
+Ridwan Oluwabusayo Sharomi, European Master's Programme in Human Rights and Democratisation, Global Campus of Human Rights, Venice.
+
 A Nigerian presidential candidate needs more than the highest number of votes. Section 134(2)(b) of the 1999 Constitution also requires not less than one-quarter of the votes in at least two-thirds of the States "and the Federal Capital Territory, Abuja".[^1] The rule have been to the Supreme Court over what those words mean at least 3 times: in 1979 under an earlier law, in 2005, and again in 2023.[^2]
 
 This writing traces what follows from each reading. The author advances that a proof assistant cannot tell a court which reading is right, but it can show exactly what each reading costs, and that this is useful to a lawyer. Sections 1 and 2 set out the rule and the model; 3 reports the results for 1979 and 2023; 4 traces every election held under the section; 5 and 6 anticipate an objection and state the limits. A separate review, `docs/REVIEW.md`, reads the project against the 1979 judgment.
